@@ -1,5 +1,8 @@
 # Acestream Scraper
 
+## Guidelines to contribute data to improve the scraper can be found [here](https://github.com/Pipepito/acestream-scraper/wiki/8.-Contributing-Data-to-Improve-Scrapers)
+
+
 ## Project Overview
 
 Acestream Scraper is a Python-based web application that automatically retrieves Acestream channel information from various sources and generates M3U playlists that can be used with any media player supporting the Acestream protocol.
