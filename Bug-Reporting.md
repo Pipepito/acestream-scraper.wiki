@@ -19,7 +19,7 @@ Before submitting a new bug report, please:
    # Then run your container again with the same configuration
    ```
 
-2. Check the [FAQ](FAQ.md) to see if your issue is already addressed
+2. Check the [FAQ](FAQ) to see if your issue is already addressed
 3. Search existing [GitHub Issues](https://github.com/Pipepito/acestream-scraper/issues) to avoid duplicates
 4. Try basic troubleshooting steps mentioned in the FAQ
 
@@ -124,7 +124,7 @@ Try these steps to gather more information about your issue:
 
 3. **Check database integrity**:
    ```bash
-   docker exec acestream-scraper python -c "from app.extensions import db; print('Database connection:', db.engine.connect())"
+   docker exec acestream-scraper python -c "from app.config.database import get_engine; print('Database connection:', get_engine().connect())"
    ```
 
 4. **Verify network connectivity** (if channels are offline):
@@ -144,44 +144,3 @@ Try these steps to gather more information about your issue:
 ## Bug Report Template
 
 Use this template to structure your bug report:
-```
-## Bug Description
-[Clear description of the bug]
-
-## Version Information
-- Docker image: [tag]
-- OS: [your OS]
-- Docker version: [version]
-- Browser (if applicable): [browser and version]
-
-## Deployment Method
-[How you deployed the application]
-
-## Steps to Reproduce
-1. [First Step]
-2. [Second Step]
-3. [...]
-
-## Expected Behavior
-[What should happen]
-
-## Actual Behavior
-[What actually happens]
-
-## Screenshots
-[If applicable]
-
-## Logs
-[Paste relevant logs here]
-
-## Additional Information
-[Any other information that might be useful]
-
-```
-
-## After Submitting
-- Be responsive to questions from maintainers
-- Be prepared to provide additional information if requested
-- If you discover more information about the bug after submitting, add it as a comment
-
-Remember, the more detailed and clear your bug report is, the faster the developers can fix the issue!

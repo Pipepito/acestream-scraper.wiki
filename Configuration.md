@@ -15,11 +15,11 @@ This guide provides detailed information about configuring Acestream Scraper.
 
 ## Application Settings
 
-Acestream Scraper can be configured through the setup wizard or directly by editing configuration files.
+Acestream Scraper is configured from the web interface (**Settings** and **Scraper** pages, stored in the database) and through the environment variables listed below. The v1 setup wizard and `config.json` file are kept in the next two sections for reference only.
 
 ### Setup Wizard
 
-When first accessing the application at `http://localhost:8000`, you'll be guided through the setup process if no configuration exists:
+*Superseded (2026-08-28): the v1 first-run wizard no longer exists. In v2 these values are edited from the **Settings** page (base URL, Acestream Engine URL, rescrape interval) and the **Scraper** page (source URLs) and are stored in the database.* The original wizard steps were:
 
 1. Configure Base URL format
 2. Set Acestream Engine URL
@@ -28,7 +28,7 @@ When first accessing the application at `http://localhost:8000`, you'll be guide
 
 ### Manual Configuration
 
-Create or edit `config/config.json`:
+*Superseded (2026-08-28): v2 does not read `config/config.json`. Use the web interface or the `/api/v1/config/*` endpoints (`base_url`, `ace_engine_url`, `rescrape_interval`, ...); runtime options such as the database location are environment variables (see below).* The v1 file format, kept for reference:
 
 ```json
 {
@@ -45,7 +45,7 @@ Create or edit `config/config.json`:
 ### Key Settings
 
 - **urls**: Array of URLs to scrape for Acestream channels
-- **base_url**: Base URL format for playlist generation
+- **base_url**: Base URL format for playlist generation. You can also store multiple *named* base URLs (Settings → Stream base URLs) with one marked as default; a pattern containing `{channel_id}` (and optionally `{pid}`) is filled in per entry, while a pattern without placeholders is used as a plain prefix. Playlist URLs accept `?base_url_id=<id>` to pick a named entry.
   - `acestream://` - For players with Acestream protocol support
   - `http://localhost:6878/ace/getstream?id=` - For local HTTP streaming
   - `http://server-ip:acexy_port/ace/getstream?id=` - For using built-in Acexy proxy
@@ -58,8 +58,14 @@ Create or edit `config/config.json`:
 
 | Variable | Description | Default | Notes |
 |----------|-------------|---------|-------|
-| `FLASK_PORT` | Port the Flask application runs on | `8000` | Can be changed if port 8000 is in use |
-| `FLASK_ENV` | Flask environment mode | `production` | Use `development` for debugging |
+| `FLASK_PORT` | Port the web app (uvicorn) listens on | `8000` | Name kept from v1 but still the real setting: `entrypoint.sh` passes it to `uvicorn --port` and `healthcheck.sh` probes `http://localhost:${FLASK_PORT}/api/v1/health`. Change it if port 8000 is in use |
+| `FLASK_ENV` | *Superseded (2026-08-28)* — v1 Flask environment mode, not read by the v2 (FastAPI) runtime | – | For local debugging run `uvicorn main:app --reload` from `backend/` instead |
+| `API_TOKEN` | Require a token on API and playlist routes | unset (open) | Sent as `Authorization: Bearer`, `X-Api-Token`, or `?token=` (for IPTV players); `/api/v1/health` stays public |
+| `ALLOW_PRIVATE_SCRAPE_TARGETS` | Allow scrape/EPG URLs on private/LAN addresses | `true` | Set `false` to block loopback/private/link-local targets; the cloud metadata endpoint is always blocked |
+| `ACESTREAM_STATUS_TIMEOUT` | Timeout (seconds) for the engine status probe | `10` | A timed-out probe retries once with a doubled timeout |
+| `EPG_PROGRAM_RETENTION_HOURS` | How long finished EPG programs are kept | `24` | The hourly `epg_program_cleanup` job deletes programs that ended earlier than this, and a v1→v2 migration skips them (they are useless once aired — the EPG refresh keeps adding upcoming ones). `2` keeps only the last couple of hours; a negative value disables the purge. The XMLTV export's default `days_back=1` needs at least `24` |
+| `SUPERVISED_RESTART_DELAY_SECONDS` | Delay before restarting a crashed engine/Acexy process | `5` | Supervision applies to in-container AceStream and Acexy |
+| `SUPERVISED_FAST_EXIT_LIMIT` | Consecutive fast exits before giving up | `3` | With `SUPERVISED_FAST_EXIT_WINDOW` (default `10`s); a crash loop fails the container |
 
 ### Acestream Configuration
 
@@ -101,6 +107,51 @@ Without Acexy, you'd need to manually append `&pid={unique_id}` to each stream U
 | `TZ` | Timezone for the container | `Europe/Madrid` | Use any valid TZ identifier |
 | `DOCKER_ENVIRONMENT` | Mark as running in Docker | `true` | Used for internal path configuration |
 
+### WARP Configuration
+
+Cloudflare WARP provides enhanced privacy and secure connection options:
+
+| Variable | Description | Default | Notes |
+|----------|-------------|---------|-------|
+| `ENABLE_WARP` | Enable Cloudflare WARP | `false` | Requires `NET_ADMIN` and `SYS_ADMIN` capabilities |
+| `WARP_ENABLE_NAT` | Enable NAT for WARP traffic | `true` | Allows routing traffic through WARP tunnel |
+| `WARP_LICENSE_KEY` | WARP license key | - | Optional: For WARP+ or Team accounts |
+
+### Docker Example with WARP Enabled
+
+```bash
+docker run -d \
+  -p 8000:8000 \
+  --cap-add NET_ADMIN \
+  --cap-add SYS_ADMIN \
+  -e ENABLE_WARP=true \
+  -v "${PWD}/config:/app/config" \
+  --name acestream-scraper \
+  pipepito/acestream-scraper:latest
+```
+
+### Docker Compose Example with WARP Enabled
+
+```yaml
+version: '3.8'
+
+services:
+  acestream-scraper:
+    image: pipepito/acestream-scraper:latest
+    container_name: acestream-scraper
+    cap_add:
+      - NET_ADMIN
+      - SYS_ADMIN
+    environment:
+      - TZ=Europe/Madrid
+      - ENABLE_WARP=true
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./data/config:/app/config
+    restart: unless-stopped
+```
+
 ## Channel Status Checking
 
 The application verifies if channels are available:
@@ -135,7 +186,7 @@ When using Docker, mount these volumes:
 
 | Container Path | Purpose | Notes |
 |----------------|---------|-------|
-| `/app/config` | Configuration files | Contains config.json and database |
+| `/app/config` | Configuration and data | Contains the database (`scraper.db`; a v1 `acestream.db` found here is migrated on first start — channels and settings before the dashboard comes up, EPG programs in the background afterwards; see [Installation](Installation#migrating-from-v1)) |
 | `/app/ZeroNet/data` | ZeroNet data directory | Only required if using ZeroNet |
 
 Example mount:
@@ -228,4 +279,4 @@ healthcheck:
   start_period: 60s
 ```
 
-You can check the health status with: `docker inspect --format='{{.State.Health.Status}}' acestream-scraper`
+You can check the health status with: `docker inspect --format='{{.State.Health.Status}}' acestream-scraper

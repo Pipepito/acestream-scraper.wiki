@@ -1,15 +1,12 @@
 # Acestream Scraper
 
-## Guidelines to contribute data to improve the scraper can be found [here](https://github.com/Pipepito/acestream-scraper/wiki/8.-Contributing-Data-to-Improve-Scrapers)
-
-
 ## Project Overview
 
 Acestream Scraper is a Python-based web application that automatically retrieves Acestream channel information from various sources and generates M3U playlists that can be used with any media player supporting the Acestream protocol.
 
-Built using Flask, BeautifulSoup, and SQLAlchemy, this application provides a comprehensive solution for managing and accessing Acestream channels through an intuitive web interface.
+Built on a FastAPI + SQLAlchemy + BeautifulSoup backend with a React + Material UI front end, this application provides a comprehensive solution for managing and accessing Acestream channels through an intuitive web interface.
 
-[![Release Pipeline](https://github.com/Pipepito/acestream-scraper/actions/workflows/release.yml/badge.svg)](https://github.com/Pipepito/acestream-scraper/actions/workflows/release.yml)
+Continuous integration (pull-request validation and Docker image releases) runs on the project's Jenkins controller; the GitHub Actions workflows and their status badge were retired on 2026-08-26.
 
 ## Key Features
 
@@ -22,6 +19,7 @@ Built using Flask, BeautifulSoup, and SQLAlchemy, this application provides a co
 - **Database Management**: Complete with migration support
 - **Built-in Acestream Integration**: Optional integrated Acestream engine with Acexy proxy
 - **External Acestream Support**: Connect to existing Acestream Engine instances
+- **Cloudflare WARP Integration**: Enhanced privacy and geo-unblocking capabilities
 - **Channel Status Monitoring**: Check which channels are online or offline
 - **Interactive Setup**: Easy configuration through a setup wizard
 - **Search Functionality**: Find specific channels quickly
@@ -42,14 +40,13 @@ The application follows a service-oriented architecture with:
 
 ## Wiki Navigation
 
-- [Requirements](https://github.com/Pipepito/acestream-scraper/wiki/2.-Requirements) - System and software requirements
-- [Docker Guide](https://github.com/Pipepito/acestream-scraper/wiki/2.1-Docker) - Learn about Docker and how it works with this app
-- [Installation Guide](https://github.com/Pipepito/acestream-scraper/wiki/3.-Installation) - How to install and set up the application
-- [Configuration Reference](https://github.com/Pipepito/acestream-scraper/wiki/4.-Configuration) - Detailed configuration information
-- [Usage Guide](https://github.com/Pipepito/acestream-scraper/wiki/5.-Usage) - How to use the application's features
-- [FAQ](https://github.com/Pipepito/acestream-scraper/wiki/6.-FAQ) - Frequently asked questions
-
-
+- [Docker Command Builder](https://pipepito.github.io/acestream-scraper/) - Generate the exact `docker run` command or `docker-compose.yml` for your setup
+- [Installation Guide](Installation) - How to install and set up the application
+- [Docker Guide](Docker) - Learn about Docker and how it works with this app
+- [Usage Guide](Usage) - How to use the application's features
+- [Configuration Reference](Configuration) - Detailed configuration information
+- [Requirements](Requirements) - System and software requirements
+- [FAQ](FAQ) - Frequently asked questions
 
 ## License
 
@@ -57,7 +54,7 @@ This project is licensed under the MIT License.
 
 ## Acknowledgements
 
-Special thanks to the developers of Flask, BeautifulSoup, SQLAlchemy, and other dependencies used in this project.
+Special thanks to the developers of FastAPI, SQLAlchemy, BeautifulSoup, React, Material UI, and other dependencies used in this project.
 
 - [Acexy](https://github.com/Javinator9889/acexy) - Enhanced Acestream proxy interface
 - [Acestream-http-proxy](https://github.com/martinbjeldbak/acestream-http-proxy) - HTTP proxy for Acestream
